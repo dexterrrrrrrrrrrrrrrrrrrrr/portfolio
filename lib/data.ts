@@ -415,44 +415,59 @@ export const certifications = [
   { name: "Critical Thinking in the AI Era", issuer: "HP Life", year: "2026" },
 ];
 
+
 export const hackathons = [
   {
-  year: "2026",
-  name: "Cypher 4.0 Hackathon",
-  result: "Winner | 1st Place 🏆",
-  detail: "Secured 1st place among 450+ participants in an 18-hour hackathon organized by the Rotaract Club of Atria Institute of Technology, Bengaluru.",
+    year: "2026",
+    name: "Cypher 4.0 Hackathon",
+    result: "Winner | 1st Place 🏆",
+    detail:
+      "Secured 1st place among 450+ participants in an 18-hour hackathon organized by the Rotaract Club of Atria Institute of Technology, Bengaluru.",
   },
   {
-  year: "2026",
-  name: "National Level Hackathon 3.0",
-  result: "Runner-Up  2nd Place 🥈",
-  detail: "Secured 2nd place at National Level Hackathon 3.0, organized by the Department of Computer Science & Engineering, RR Institute of Technology, Bengaluru, under the theme 'Innovate for Impact: Technology Solutions for Real-World Challenges'.",
- },
+    year: "2026",
+    name: "National Level Hackathon 3.0",
+    result: "Runner-Up | 2nd Place 🥈",
+    detail:
+      "Secured 2nd place at National Level Hackathon 3.0, organized by the Department of Computer Science & Engineering, RR Institute of Technology, Bengaluru, under the theme 'Innovate for Impact: Technology Solutions for Real-World Challenges'.",
+  },
+  {
+    year: "2026",
+    name: "HackBites 4.0",
+    result: "Top 5 Finalist 🏆",
+    detail:
+      "Secured a Top 5 position at HackBites 4.0, a national-level hackathon organized by Global Academy of Technology, Bengaluru, presenting RESQ GRID — an intelligent emergency response and healthcare coordination platform.",
+  },
   {
     year: "2026",
     name: "Cepheus Hackathon",
     result: "Finalist",
-    detail: "Built a real-time disaster-alert prototype under a 24-hour constraint.",
+    detail:
+      "Built a real-time disaster-alert prototype under a 24-hour constraint.",
   },
   {
     year: "2025",
     name: "Smart India Hackathon",
     result: "Winner — College Round",
-    detail: "Led a 6-person team building an ML-based environmental monitoring tool.",
+    detail:
+      "Led a 6-person team building an ML-based environmental monitoring tool.",
   },
   {
     year: "2025",
     name: "OSCODE Hackathon",
     result: "Top 5",
-    detail: "Prototyped an offline-first communication tool for campus emergencies.",
+    detail:
+      "Prototyped an offline-first communication tool for campus emergencies.",
   },
   {
     year: "2024",
     name: "Google Solution Challenge",
     result: "Participant",
-    detail: "Contributed AI features to a sustainability-focused submission.",
+    detail:
+      "Contributed AI features to a sustainability-focused submission.",
   },
 ];
+
 
 export const achievements = [
   { label: "Projects Shipped", value: 6 },

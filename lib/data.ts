@@ -223,6 +223,39 @@ export const projects: Project[] = [
       "https://github.com/dexterrrrrrrrrrrrrrrrrrrrr/graphmind-graphrag",
   },
   {
+    slug: "resq-grid",
+    title: "RESQ GRID",
+    tag: "AI & Emergency Healthcare Technology",
+    status: "Live",
+    description:
+      "An intelligent emergency response and healthcare coordination platform connecting citizens, ambulances, hospitals, and emergency command centers to improve emergency response efficiency and patient care.",
+    longDescription:
+      "RESQ GRID is a smart emergency healthcare coordination platform designed to streamline the entire emergency response lifecycle. It connects citizens, ambulance teams, hospitals, and centralized emergency command centers through a unified real-time system. The platform incorporates intelligent ambulance dispatch, capability-based hospital matching, GPS-based ambulance tracking, dynamic route optimization, real-time patient vital monitoring, and doctor-paramedic communication. It also enables hospitals to coordinate emergency resources and prepare for incoming patients, helping reduce delays and improve emergency preparedness.",
+    tech: [
+      "React",
+      "TypeScript",
+      "Node.js",
+      "FastAPI",
+      "AI/ML",
+      "Real-Time Communication",
+      "Geospatial Mapping",
+      "WebSockets",
+    ],
+    features: [
+      "One-tap emergency SOS and location sharing",
+      "Intelligent ambulance dispatch and allocation",
+      "Capability-based hospital matching",
+      "Real-time ambulance GPS tracking",
+      "Dynamic route optimization",
+      "Live patient vital monitoring",
+      "Doctor-paramedic real-time communication",
+      "Hospital bed and emergency resource coordination",
+      "Centralized emergency command center",
+      "Multi-emergency response coordination",
+    ],
+    liveUrl: "https://resq-grid-anurag.vercel.app/",
+  },
+  {
     slug: "local-mesh-alert-network",
     title: "Local Mesh Alert Network",
     tag: "Decentralized Systems",
@@ -241,7 +274,7 @@ export const projects: Project[] = [
     ],
     liveUrl: "https://local-mesh-alert-system-tujp-9ah6jand1.vercel.app/",
   },
-{
+  {
     slug: "ai-retinal-analyzer",
     title: "AI Retinal Analyzer",
     tag: "Computer Vision & Generative AI",

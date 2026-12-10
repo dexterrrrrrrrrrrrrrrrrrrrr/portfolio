@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, FormEvent } from "react";
+import { useState, useRef, FormEvent } from "react";
 import { motion } from "framer-motion";
 import { Github, Linkedin, Mail, MapPin, Send, Check } from "lucide-react";
 import { Reveal, SectionHeading } from "./Reveal";
@@ -8,13 +8,39 @@ import { profile } from "@/lib/data";
 
 export default function Contact() {
   const [status, setStatus] = useState<"idle" | "sending" | "sent">("idle");
+  const [feedback, setFeedback] = useState("");
+  const submitting = useRef(false);
   const [form, setForm] = useState({ name: "", email: "", message: "" });
 
-  const handleSubmit = (e: FormEvent) => {
+  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    if (submitting.current) return;
+    submitting.current = true;
+    const website = new FormData(e.currentTarget).get("website");
     setStatus("sending");
-    // No backend wired up yet — replace with your form handler (Resend, Formspree, an API route, etc).
-    setTimeout(() => setStatus("sent"), 1200);
+    setFeedback("");
+    try {
+      const response = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ...form, website }),
+        signal: AbortSignal.timeout(15_000),
+      });
+      const result = await response.json();
+      if (!response.ok || result.ok !== true) {
+        throw new Error(result.error || "Your message could not be sent. Please try again.");
+      }
+      setForm({ name: "", email: "", message: "" });
+      setStatus("sent");
+      setFeedback("Thanks! Your message has been submitted. I’ll reply to your email.");
+    } catch (error) {
+      setStatus("idle");
+      setFeedback(error instanceof Error && error.name === "Error"
+        ? error.message
+        : "Delivery could not be confirmed. Please email anuragpaul2006@gmail.com directly.");
+    } finally {
+      submitting.current = false;
+    }
   };
 
   return (
@@ -85,36 +111,52 @@ export default function Contact() {
           </Reveal>
 
           <Reveal delay={0.1}>
-            <form onSubmit={handleSubmit} className="glass glow-border rounded-3xl p-7 sm:p-9">
+            <form aria-busy={status === "sending"} onSubmit={handleSubmit} className="glass glow-border rounded-3xl p-7 sm:p-9">
+              <div hidden aria-hidden="true">
+                <label htmlFor="contact-website">Leave this field empty</label>
+                <input id="contact-website" name="website" tabIndex={-1} autoComplete="off" />
+              </div>
               <div className="grid gap-5 sm:grid-cols-2">
                 <div className="sm:col-span-1">
-                  <label className="text-xs uppercase tracking-wider text-muted">Name</label>
+                  <label htmlFor="contact-name" className="text-xs uppercase tracking-wider text-muted">Name</label>
                   <input
                     required
+                    id="contact-name"
+                    name="name"
+                    maxLength={100} autoComplete="name"
+                    disabled={status === "sending"}
                     value={form.name}
-                    onChange={(e) => setForm({ ...form, name: e.target.value })}
+                    onChange={(e) => { setStatus("idle"); setFeedback(""); setForm({ ...form, name: e.target.value }); }}
                     className="focus-ring mt-2 w-full rounded-xl border border-line bg-white/5 px-4 py-3 text-sm text-ink placeholder:text-muted/60 focus:border-cyan/50"
                     placeholder="Your name"
                   />
                 </div>
                 <div className="sm:col-span-1">
-                  <label className="text-xs uppercase tracking-wider text-muted">Email</label>
+                  <label htmlFor="contact-email" className="text-xs uppercase tracking-wider text-muted">Email</label>
                   <input
                     required
                     type="email"
+                    id="contact-email"
+                    name="email"
+                    maxLength={254} autoComplete="email"
+                    disabled={status === "sending"}
                     value={form.email}
-                    onChange={(e) => setForm({ ...form, email: e.target.value })}
+                    onChange={(e) => { setStatus("idle"); setFeedback(""); setForm({ ...form, email: e.target.value }); }}
                     className="focus-ring mt-2 w-full rounded-xl border border-line bg-white/5 px-4 py-3 text-sm text-ink placeholder:text-muted/60 focus:border-cyan/50"
                     placeholder="you@example.com"
                   />
                 </div>
                 <div className="sm:col-span-2">
-                  <label className="text-xs uppercase tracking-wider text-muted">Message</label>
+                  <label htmlFor="contact-message" className="text-xs uppercase tracking-wider text-muted">Message</label>
                   <textarea
                     required
                     rows={5}
+                    id="contact-message"
+                    name="message"
+                    maxLength={5000}
+                    disabled={status === "sending"}
                     value={form.message}
-                    onChange={(e) => setForm({ ...form, message: e.target.value })}
+                    onChange={(e) => { setStatus("idle"); setFeedback(""); setForm({ ...form, message: e.target.value }); }}
                     className="focus-ring mt-2 w-full resize-none rounded-xl border border-line bg-white/5 px-4 py-3 text-sm text-ink placeholder:text-muted/60 focus:border-cyan/50"
                     placeholder="What are you building?"
                   />
@@ -123,12 +165,12 @@ export default function Contact() {
 
               <motion.button
                 type="submit"
-                disabled={status !== "idle"}
+                disabled={status === "sending"}
                 whileTap={{ scale: 0.97 }}
                 data-cursor-pointer
                 className="focus-ring mt-6 flex w-full items-center justify-center gap-2 rounded-full bg-gradient-to-r from-violet to-cyan px-6 py-3.5 text-sm font-medium text-void transition-opacity disabled:opacity-80 sm:w-auto"
               >
-                {status === "idle" && (
+                {status !== "sending" && status !== "sent" && (
                   <>
                     Send Message <Send size={15} />
                   </>
@@ -140,6 +182,9 @@ export default function Contact() {
                   </>
                 )}
               </motion.button>
+              <p role="status" aria-live="polite" aria-atomic="true" className="mt-4 text-sm text-ink">
+                {feedback}
+              </p>
             </form>
           </Reveal>
         </div>

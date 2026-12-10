@@ -1,6 +1,12 @@
 const RECIPIENT = "anuragpaul2006@gmail.com";
 const MAX_BODY_BYTES = 16_384;
 
+function escapeHtml(value: string) {
+  return value.replace(/[&<>"']/g, (character) => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
+  })[character]!);
+}
+
 function reply(status: number, error?: string) {
   return Response.json(error ? { error } : { ok: true }, {
     status,
@@ -63,7 +69,7 @@ export async function POST(request: Request) {
     return reply(400, "Enter a message of up to 5,000 characters.");
   }
 
-  const apiKey = process.env.RESEND_API_KEY;
+  const apiKey = process.env.BREVO_API_KEY;
   const from = process.env.CONTACT_FROM_EMAIL;
   // Explicit switch permits disabling sends immediately without exposing credentials.
   if (process.env.CONTACT_EMAIL_ENABLED !== "true" || !apiKey || !from) {
@@ -71,23 +77,24 @@ export async function POST(request: Request) {
   }
 
   try {
-    const response = await fetch("https://api.resend.com/emails", {
+    const response = await fetch("https://api.brevo.com/v3/smtp/email", {
       method: "POST",
       headers: {
-        Authorization: `Bearer ${apiKey}`,
+        "api-key": apiKey,
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        from,
-        to: [RECIPIENT],
-        reply_to: email,
+        sender: { email: from, name: "Anurag Paul Portfolio" },
+        to: [{ email: RECIPIENT }],
+        replyTo: { email, name },
         subject: `Portfolio message from ${name}`,
-        text: `Name: ${name}\nEmail: ${email}\n\n${message}`,
+        textContent: `Name: ${name}\nEmail: ${email}\n\n${message}`,
+        htmlContent: `<pre>${escapeHtml(`Name: ${name}\nEmail: ${email}\n\n${message}`)}</pre>`,
       }),
       signal: AbortSignal.timeout(10_000),
     });
-    // Resend Free enforces a shared, durable 100/day and 3,000/month cap.
-    // Never retry automatically or queue sends beyond the allowance.
+    // Brevo Free delivers at most 300/day and may queue excess submissions.
+    // Do not retry provider requests automatically.
     if (response.status === 429) {
       return reply(429, "The sending limit has been reached. Please email anuragpaul2006@gmail.com directly, or try again later.");
     }
@@ -95,7 +102,7 @@ export async function POST(request: Request) {
       return reply(502, "Your message could not be sent. Please try again later or email anuragpaul2006@gmail.com directly.");
     }
     const result = await response.json();
-    if (typeof result?.id !== "string" || !result.id) throw new Error("Missing delivery receipt");
+    if (typeof result?.messageId !== "string" || !result.messageId) throw new Error("Missing delivery receipt");
     return reply(200);
   } catch {
     // Provider details, credentials and submission contents stay out of logs/responses.

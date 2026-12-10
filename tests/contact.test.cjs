@@ -1,4 +1,4 @@
-const { test, afterEach } = require('node:test');
+const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
@@ -9,8 +9,8 @@ const source = ts.transpileModule(fs.readFileSync('app/api/contact/route.ts', 'u
 function handler(fetch = () => { throw new Error('Unexpected provider request'); }, env = {}) {
   const exports = {};
   vm.runInNewContext(source, { exports, Response, TextDecoder, Uint8Array, URL, AbortSignal,
-    fetch, process: { env: { CONTACT_EMAIL_ENABLED: 'true', RESEND_API_KEY: 'test-secret',
-      CONTACT_FROM_EMAIL: 'Portfolio <contact@example.com>', ...env } } });
+    fetch, process: { env: { CONTACT_EMAIL_ENABLED: 'true', BREVO_API_KEY: 'test-secret',
+      CONTACT_FROM_EMAIL: 'contact@example.com', ...env } } });
   return exports.POST;
 }
 const valid = { name: 'Visitor', email: 'visitor@example.com', message: 'Hello from the contact form.' };
@@ -24,17 +24,20 @@ test('accepts email only after provider receipt; fixes recipient and Reply-To', 
   let calls = 0;
   const post = handler(async (url, init) => {
     calls++;
-    assert.equal(url, 'https://api.resend.com/emails');
-    assert.equal(init.headers.Authorization, 'Bearer test-secret');
+    assert.equal(url, 'https://api.brevo.com/v3/smtp/email');
+    assert.equal(init.headers['api-key'], 'test-secret');
     const email = JSON.parse(init.body);
-    assert.deepEqual(email.to, ['anuragpaul2006@gmail.com']);
-    assert.equal(email.reply_to, valid.email);
-    assert.match(email.text, /Visitor/);
-    assert.match(email.text, /Hello from/);
-    assert.equal(email.html, undefined);
-    return Response.json({ id: 'receipt' });
+    assert.deepEqual(email.to, [{ email: 'anuragpaul2006@gmail.com' }]);
+    assert.equal(email.replyTo.email, valid.email);
+    assert.match(email.textContent, /Visitor/);
+    assert.match(email.textContent, /Hello from/);
+    assert.equal(email.sender.email, 'contact@example.com');
+    assert.equal(email.replyTo.name, valid.name);
+    assert.match(email.htmlContent, /&lt;script&gt;/);
+    assert.doesNotMatch(email.htmlContent, /<script>/);
+    return Response.json({ messageId: 'receipt' });
   });
-  const response = await post(request({ ...valid, to: 'attacker@example.com' }));
+  const response = await post(request({ ...valid, message: valid.message + '<script>', to: 'attacker@example.com' }));
   assert.equal(response.status, 200);
   assert.deepEqual(await response.json(), { ok: true });
   assert.equal(response.headers.get('cache-control'), 'no-store');
@@ -54,7 +57,7 @@ test('rejects cross-origin and wrong content type', async () => {
   assert.equal((await handler()(request(valid, { 'content-type': 'text/plain' }))).status, 415);
 });
 test('fails closed when disabled or missing credentials', async () => {
-  for (const env of [{ CONTACT_EMAIL_ENABLED: 'false' }, { RESEND_API_KEY: '' }, { CONTACT_FROM_EMAIL: '' }]) {
+  for (const env of [{ CONTACT_EMAIL_ENABLED: 'false' }, { BREVO_API_KEY: '' }, { CONTACT_FROM_EMAIL: '' }]) {
     assert.equal((await handler(undefined, env)(request())).status, 503);
   }
 });

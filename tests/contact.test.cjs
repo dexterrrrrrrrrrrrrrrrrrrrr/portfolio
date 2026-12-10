@@ -6,9 +6,10 @@ const ts = require('typescript');
 const source = ts.transpileModule(fs.readFileSync('app/api/contact/route.ts', 'utf8'), {
   compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
 }).outputText;
-function handler(fetch = () => { throw new Error('Unexpected provider request'); }, env = {}) {
+function handler(fetch = () => { throw new Error('Unexpected provider request'); }, env = {}, logs = []) {
   const exports = {};
   vm.runInNewContext(source, { exports, Response, TextDecoder, Uint8Array, URL, AbortSignal,
+    console: { error: (...args) => logs.push(args) },
     fetch, process: { env: { CONTACT_EMAIL_ENABLED: 'true', BREVO_API_KEY: 'test-secret',
       CONTACT_FROM_EMAIL: 'contact@example.com', ...env } } });
   return exports.POST;
@@ -42,6 +43,15 @@ test('accepts email only after provider receipt; fixes recipient and Reply-To', 
   assert.deepEqual(await response.json(), { ok: true });
   assert.equal(response.headers.get('cache-control'), 'no-store');
   assert.equal(calls, 1);
+});
+test('diagnostics expose only fixed error categories, never provider text or submitted data', async () => {
+  const logs = [];
+  const post = handler(async () => Response.json({ message: 'SMTP account is not yet activated test-secret visitor@example.com' }, { status: 403 }), {}, logs);
+  assert.equal((await post(request())).status, 502);
+  assert.equal(logs.length, 1);
+  assert.equal(logs[0][1].reason, 'account_not_activated');
+  assert.equal(logs[0][1].status, 403);
+  assert.doesNotMatch(JSON.stringify(logs), /test-secret|visitor@example.com|Hello from/);
 });
 test('rejects invalid input without contacting provider', async () => {
   for (const input of [null, [], {}, { ...valid, name: '  ' }, { ...valid, name: 'Injected\r\nHeader' },

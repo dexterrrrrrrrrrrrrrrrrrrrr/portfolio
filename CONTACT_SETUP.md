@@ -6,6 +6,24 @@ The separate newsletter is unchanged. Provider keys stay server-side.
 
 ## Free allowance
 
+The application reserves a slot before calling Brevo and caps the form globally
+at 300 send attempts in any rolling 24 hours. All aliases, deployments and
+server instances use one Redis key and an atomic Lua script with Redis's clock.
+At capacity, new submissions return 429 with Retry-After and never reach Brevo.
+Failed or uncertain sends keep their slot; retries are separate attempts.
+Invalid input consumes no slots. No visitor data is stored in the counter.
+Counter errors or missing credentials return 503 without sending (fail closed).
+Existing emails sent before activation are not included in this new counter;
+Brevo's account-wide daily delivery limit continues to apply independently.
+
+Before deploying this cap, provision a persistent Upstash **Free** database
+and set UPSTASH_REDIS_REST_URL and UPSTASH_REDIS_REST_TOKEN in Production.
+Do not use a temporary, unclaimed database or add a payment method. Do not
+flush, delete, change the key or swap databases during a 24-hour quota window.
+Keep the same database across all deployments. Preview remains disabled.
+If the free database reaches its own allowance or is unavailable, sending stops.
+Test quota behavior using mocks or an isolated database, never 301 real emails.
+
 Keep Brevo on Free and Vercel on Hobby. Do not purchase credits, upgrade, or
 add paid products. Brevo Free allows 300 email sends per day across the account;
 unused daily sends do not roll over. That permits 9,000 sends in a 30-day month

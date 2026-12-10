@@ -6,12 +6,12 @@ const ts = require('typescript');
 const source = ts.transpileModule(fs.readFileSync('app/api/contact/route.ts', 'utf8'), {
   compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
 }).outputText;
-function handler(fetch = () => { throw new Error('Unexpected provider request'); }, env = {}, logs = []) {
+function handler(fetch = () => { throw new Error('Unexpected provider request'); }, env = {}, logs = [], counter = async () => Response.json({ result: [1, 0] })) {
   const exports = {};
-  vm.runInNewContext(source, { exports, Response, TextDecoder, Uint8Array, URL, AbortSignal,
+  vm.runInNewContext(source, { exports, Response, TextDecoder, Uint8Array, URL, AbortSignal, crypto: require("node:crypto").webcrypto,
     console: { error: (...args) => logs.push(args) },
-    fetch, process: { env: { CONTACT_EMAIL_ENABLED: 'true', BREVO_API_KEY: 'test-secret',
-      CONTACT_FROM_EMAIL: 'contact@example.com', ...env } } });
+    fetch: (url, init) => new URL(url).hostname.endsWith(".upstash.io") ? counter(url, init) : fetch(url, init), process: { env: { CONTACT_EMAIL_ENABLED: 'true', BREVO_API_KEY: 'test-secret',
+      CONTACT_FROM_EMAIL: 'contact@example.com', UPSTASH_REDIS_REST_URL: 'https://counter.upstash.io', UPSTASH_REDIS_REST_TOKEN: 'counter-secret', ...env } } });
   return exports.POST;
 }
 const valid = { name: 'Visitor', email: 'visitor@example.com', message: 'Hello from the contact form.' };
@@ -85,5 +85,48 @@ test('provider errors, bad receipts and network failures do not report success',
     const response = await handler(provider)(request());
     assert.equal(response.status, 502);
     assert.doesNotMatch(await response.text(), /test-secret/);
+  }
+});
+test('blocks the 301st reservation across independent handlers and aliases', async () => {
+  let reserved = 0;
+  let providerCalls = 0;
+  const members = new Set();
+  const counter = async (url, init) => {
+    assert.equal(init.headers.Authorization, 'Bearer counter-secret');
+    assert.equal(init.cache, 'no-store');
+    const [command, script, keyCount, key, member] = JSON.parse(init.body);
+    assert.equal(command, 'EVAL');
+    assert.match(script, /count >= 300/);
+    assert.equal(keyCount, 1);
+    assert.equal(key, 'portfolio:contact:send-reservations:v1');
+    assert.equal(members.has(member), false);
+    members.add(member);
+    return Response.json({ result: reserved < 300 ? (++reserved, [1, 0]) : [0, 120] });
+  };
+  const provider = async () => { providerCalls++; return Response.json({ messageId: 'receipt' }); };
+  const responses = await Promise.all(Array.from({ length: 325 }, (_, index) => {
+    const origin = index % 2 ? 'https://portfolio.example' : 'https://alias.example';
+    return handler(provider, {}, [], counter)(new Request(origin + '/api/contact', {
+      method: 'POST', headers: { origin, 'content-type': 'application/json' }, body: JSON.stringify(valid),
+    }));
+  }));
+  assert.equal(providerCalls, 300);
+  assert.equal(responses.filter(r => r.status === 200).length, 300);
+  const blocked = responses.filter(r => r.status === 429);
+  assert.equal(blocked.length, 25);
+  assert.equal(blocked[0].headers.get('retry-after'), '120');
+});
+test('missing, failed or malformed counter fails closed without sending', async () => {
+  const unavailable = [async () => { throw new Error('counter-secret'); },
+    async () => Response.json({ error: 'counter-secret' }, { status: 500 }),
+    async () => Response.json({ result: null }), async () => Response.json({ result: [2, 0] }),
+    async () => Response.json({ result: [1, 0], error: 'counter-secret' })];
+  for (const counter of unavailable) {
+    const response = await handler(undefined, {}, [], counter)(request());
+    assert.equal(response.status, 503);
+    assert.doesNotMatch(await response.text(), /counter-secret/);
+  }
+  for (const env of [{ UPSTASH_REDIS_REST_URL: '' }, { UPSTASH_REDIS_REST_TOKEN: '' }]) {
+    assert.equal((await handler(undefined, env)(request())).status, 503);
   }
 });

@@ -99,6 +99,16 @@ export async function POST(request: Request) {
       return reply(429, "The sending limit has been reached. Please email anuragpaul2006@gmail.com directly, or try again later.");
     }
     if (!response.ok) {
+      // Log fixed categories only: never provider text, credentials or form contents.
+      const failure = await response.json().catch(() => ({}));
+      const providerMessage = typeof failure?.message === "string" ? failure.message.toLowerCase() : "";
+      const reason = /not.*activat|platform.*disabled/.test(providerMessage) ? "account_not_activated"
+        : /unrecogni.*ip|unauthori.*ip/.test(providerMessage) ? "ip_not_authorized"
+        : /permission|access denied/.test(providerMessage) ? "permission_denied"
+        : /key|unauthori/.test(providerMessage) ? "authentication_failed"
+        : /credit|quota/.test(providerMessage) ? "quota_exhausted"
+        : /sender/.test(providerMessage) ? "sender_rejected" : "provider_rejected";
+      console.error("Contact email rejected", { status: response.status, reason });
       return reply(502, "Your message could not be sent. Please try again later or email anuragpaul2006@gmail.com directly.");
     }
     const result = await response.json();

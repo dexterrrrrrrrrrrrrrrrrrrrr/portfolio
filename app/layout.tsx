@@ -8,6 +8,8 @@ export const viewport: Viewport = { width: "device-width", initialScale: 1, view
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
+  alternates: { canonical: siteUrl },
+  verification: { google: "1QXJVPPqwW9jMj_nQ8mSESLN5CLRmIbunZB6QrEt_XQ" },
   title: {
     default: `${profile.name} — AI/ML Developer & Full Stack Engineer`,
     template: `%s — ${profile.name}`,

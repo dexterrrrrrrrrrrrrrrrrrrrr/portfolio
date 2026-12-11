@@ -1,5 +1,47 @@
 const RECIPIENT = "anuragpaul2006@gmail.com";
 const MAX_BODY_BYTES = 16_384;
+// One shared atomic reservation per attempted send, across aliases and deployments.
+// Redis supplies the clock; no visitor details are stored. Never release a slot
+// after a provider error: a timeout can still mean that Brevo accepted the email.
+const RESERVE_SEND = `
+local clock = redis.call('TIME')
+local now = tonumber(clock[1]) * 1000 + math.floor(tonumber(clock[2]) / 1000)
+local window = 86400000
+redis.call('ZREMRANGEBYSCORE', KEYS[1], '-inf', now - window)
+local count = redis.call('ZCARD', KEYS[1])
+if count >= 300 then
+  local oldest = redis.call('ZRANGE', KEYS[1], 0, 0, 'WITHSCORES')
+  return {0, math.max(1, math.ceil((tonumber(oldest[2]) + window - now) / 1000))}
+end
+redis.call('ZADD', KEYS[1], now, ARGV[1])
+redis.call('EXPIRE', KEYS[1], 86460)
+return {1, 0}
+`;
+
+async function reserveSend() {
+  // Vercel Marketplace injects KV_REST_API_*; direct Upstash uses UPSTASH_*.
+  const endpoint = new URL(process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL || "");
+  const token = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN;
+  if (endpoint.protocol !== "https:" || !endpoint.hostname.endsWith(".upstash.io") ||
+      endpoint.username || endpoint.password || endpoint.search || endpoint.hash || !token) {
+    throw new Error("Counter unavailable");
+  }
+  const response = await fetch(endpoint, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+    body: JSON.stringify(["EVAL", RESERVE_SEND, 1, "portfolio:contact:send-reservations:v1", crypto.randomUUID()]),
+    cache: "no-store",
+    redirect: "error",
+    signal: AbortSignal.timeout(5000),
+  });
+  if (!response.ok) throw new Error("Counter unavailable");
+  const { result, error } = await response.json();
+  if (error || !Array.isArray(result) || result.length !== 2 ||
+      (result[0] !== 0 && result[0] !== 1) || !Number.isInteger(result[1]) || result[1] < 0) {
+    throw new Error("Counter unavailable");
+  }
+  return { allowed: result[0] === 1, retryAfter: result[1] };
+}
 
 function escapeHtml(value: string) {
   return value.replace(/[&<>"']/g, (character) => ({
@@ -74,6 +116,18 @@ export async function POST(request: Request) {
   // Explicit switch permits disabling sends immediately without exposing credentials.
   if (process.env.CONTACT_EMAIL_ENABLED !== "true" || !apiKey || !from) {
     return reply(503, "Contact delivery is unavailable. Please email anuragpaul2006@gmail.com directly.");
+  }
+
+  try {
+    const reservation = await reserveSend();
+    if (!reservation.allowed) {
+      const response = reply(429, "The contact form has reached its limit of 300 messages in 24 hours. Please try later or email anuragpaul2006@gmail.com directly.");
+      response.headers.set("Retry-After", String(reservation.retryAfter));
+      return response;
+    }
+  } catch {
+    // Fail closed: no counter receipt means no provider request, even on outages.
+    return reply(503, "Contact delivery is temporarily unavailable. Please email anuragpaul2006@gmail.com directly.");
   }
 
   try {

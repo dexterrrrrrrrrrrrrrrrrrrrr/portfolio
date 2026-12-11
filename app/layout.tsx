@@ -40,7 +40,10 @@ export const metadata: Metadata = {
     images: ["/og-image.png"],
   },
   robots: { index: true, follow: true },
-  icons: { icon: "/favicon.svg" },
+  icons: {
+    icon: { url: "/portfolio-assets/anurag-illustration.png", type: "image/png" },
+    apple: { url: "/portfolio-assets/anurag-illustration.png", type: "image/png" },
+  },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

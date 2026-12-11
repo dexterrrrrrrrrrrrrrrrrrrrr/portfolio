@@ -19,8 +19,9 @@ return {1, 0}
 `;
 
 async function reserveSend() {
-  const endpoint = new URL(process.env.UPSTASH_REDIS_REST_URL || "");
-  const token = process.env.UPSTASH_REDIS_REST_TOKEN;
+  // Vercel Marketplace injects KV_REST_API_*; direct Upstash uses UPSTASH_*.
+  const endpoint = new URL(process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL || "");
+  const token = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN;
   if (endpoint.protocol !== "https:" || !endpoint.hostname.endsWith(".upstash.io") ||
       endpoint.username || endpoint.password || endpoint.search || endpoint.hash || !token) {
     throw new Error("Counter unavailable");

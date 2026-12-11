@@ -53,6 +53,20 @@ test('diagnostics expose only fixed error categories, never provider text or sub
   assert.equal(logs[0][1].status, 403);
   assert.doesNotMatch(JSON.stringify(logs), /test-secret|visitor@example.com|Hello from/);
 });
+test('uses the production Vercel Marketplace counter credentials', async () => {
+  let reservations = 0;
+  const post = handler(async () => Response.json({ messageId: 'receipt' }), {
+    UPSTASH_REDIS_REST_URL: '', UPSTASH_REDIS_REST_TOKEN: '',
+    KV_REST_API_URL: 'https://marketplace.upstash.io', KV_REST_API_TOKEN: 'marketplace-secret',
+  }, [], async (url, init) => {
+    reservations++;
+    assert.equal(String(url), 'https://marketplace.upstash.io/');
+    assert.equal(init.headers.Authorization, 'Bearer marketplace-secret');
+    return Response.json({ result: [1, 0] });
+  });
+  assert.equal((await post(request())).status, 200);
+  assert.equal(reservations, 1);
+});
 test('rejects invalid input without contacting provider', async () => {
   for (const input of [null, [], {}, { ...valid, name: '  ' }, { ...valid, name: 'Injected\r\nHeader' },
     { ...valid, email: 'bad' }, { ...valid, email: 'x@example.com\r\nBcc:a@b.com' },

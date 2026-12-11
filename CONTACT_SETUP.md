@@ -17,7 +17,9 @@ Existing emails sent before activation are not included in this new counter;
 Brevo's account-wide daily delivery limit continues to apply independently.
 
 Before deploying this cap, provision a persistent Upstash **Free** database
-and set UPSTASH_REDIS_REST_URL and UPSTASH_REDIS_REST_TOKEN in Production.
+and connect Production through Vercel Marketplace, which supplies
+`KV_REST_API_URL` and `KV_REST_API_TOKEN`. Direct Upstash connections can instead
+set `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` in Production.
 Do not use a temporary, unclaimed database or add a payment method. Do not
 flush, delete, change the key or swap databases during a 24-hour quota window.
 Keep the same database across all deployments. Preview remains disabled.

@@ -41,7 +41,7 @@ export const metadata: Metadata = {
   },
   robots: { index: true, follow: true },
   icons: {
-    icon: { url: "/portfolio-assets/anurag-illustration.png", type: "image/png" },
+    icon: { url: "/portfolio-assets/portrait-circle.svg", type: "image/svg+xml" },
     apple: { url: "/portfolio-assets/anurag-illustration.png", type: "image/png" },
   },
 };

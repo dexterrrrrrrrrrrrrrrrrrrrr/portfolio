@@ -106,3 +106,6 @@ body{overflow-x:clip}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){[data-theme=glass] .nav,[data-theme=glass] .portrait,[data-theme=glass] .skill-card,[data-theme=glass] .position-card,[data-theme=glass] .stat-card{background:#202b43}[data-theme=glass] .theme-switch{background:#1c2444}.vault-dialog::backdrop{background:#0d1a16eb}}
 
 button:disabled{cursor:wait;opacity:.65}#contact-form[aria-busy=true]{opacity:.85}
+
+/* Keep portrait branding circular in every navigation and footer size. */
+[data-theme=brutalist] .brand img{border-radius:50%}

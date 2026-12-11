@@ -14,7 +14,7 @@ export const positions = [
   { role: "Vice Chair", org: "IEEE Information Theory Society", icon: "network" },
   { role: "AI/ML Developer", org: "Independent", icon: "brain" },
   { role: "Full Stack Developer", org: "Independent", icon: "code" },
-  { role: "Community Builder", org: "Open Source", icon: "users" },
+  { role: "Community Builder", org: "Technical Clubs & Open Source", icon: "users" },
   { role: "Open Source Enthusiast", org: "GitHub", icon: "git-branch" },
 ];
 
@@ -71,9 +71,9 @@ export const experience = [
   {
     period: "2024 — Present",
     title: "Community Organizer",
-    org: "Open Source",
+    org: "Technical Clubs & Open Source",
     description:
-      "Contributing to and organizing around open-source tooling — writing docs, triaging issues, and helping other students make their first contributions.",
+      "Bringing student builders together through technical clubs and open-source communities — organizing technical sessions, sharing resources, supporting collaborative projects, and helping students get started with contributions.",
     tags: ["Open Source", "Mentorship"],
   },
 ];
@@ -471,7 +471,7 @@ export const hackathons = [
 
 export const achievements = [
   { label: "Projects Shipped", value: 6 },
-  { label: "GitHub Contributions", value: 2100 },
+  { label: "GitHub Contributions", value: 700 },
   { label: "Hackathons", value: 8 },
   { label: "Certifications", value: 6 },
   { label: "Community Events Led", value: 5 },

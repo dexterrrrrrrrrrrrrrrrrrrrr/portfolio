@@ -155,3 +155,4 @@ html[data-color-mode=dark] ::selection{background:#65508a;color:#fff}
 @media(max-width:360px){.nav .nav-end{margin-right:10px}.nav .nav-end .availability{font-size:9px;padding-inline:8px}.mobile-navigation>summary{padding-inline:9px;gap:6px}}
 /* Text labels remain readable on touch devices without CSS-generated arrows. */
 @media(hover:none){.folder-open::after{content:'Tap to browse'}}
+@media(max-width:850px){.nav .mobile-navigation:not([open]) nav{display:none}}

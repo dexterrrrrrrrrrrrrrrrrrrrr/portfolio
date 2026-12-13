@@ -171,3 +171,11 @@ body[data-theme=brutalist] .close-dialog{width:44px;height:44px;min-width:44px;m
  .site-footer .footer-connect>a>span:last-child{justify-self:end;margin:0}
  .site-footer .footer-connect>p{margin:6px 0 0}
 }
+
+/* Native cursors: no tracking script, overlays or animation on touch screens. */
+@media(min-width:851px) and (hover:hover) and (pointer:fine){
+ html,body{cursor:url('/portfolio-assets/cursor-arrow.svg') 4 3,auto}
+ a[href],button:not(:disabled):not(.sticker),summary,[role=button]{cursor:url('/portfolio-assets/cursor-link.svg') 4 3,pointer}
+ input,textarea,[contenteditable=true]{cursor:text}
+ select{cursor:default}
+}

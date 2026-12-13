@@ -26,7 +26,7 @@ function render(filter=activeFilter){
   const folder=document.createElement("details");folder.className=`vault-folder folder-${index}`;
   folder.innerHTML=`<summary><span class="folder-tab">AP / ${String(index+1).padStart(2,"0")}</span><span class="folder-papers" aria-hidden="true">${projects.slice(0,3).map((p,i)=>`<span class="folder-paper paper-${i}"><span>PROJECT BRIEF / ${String(i+1).padStart(2,"0")}</span><b>${p.title}</b><i></i><i></i><i></i></span>`).join("")}</span><span class="folder-cover"><span class="folder-icon" aria-hidden="true">${group.icon}</span><span class="folder-category">${group.label}</span><span class="folder-heading">${group.name}</span><span class="folder-bottom"><span>${projects.length} project${projects.length===1?"":"s"}</span><span class="folder-open">Hover or open +</span></span></span></summary><div class="vault-files"></div>`;
   projects.forEach(p=>{const file=document.createElement("button");file.type="button";file.className="vault-file";file.innerHTML=`<span class="file-top"><span>${p.status==="Upcoming"?"CONCEPT":"BUILD NOTES"}</span><span><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 18 18 6M6 6h12v12"/></svg></span></span><strong>${p.title}</strong><span class="file-description">${p.description}</span><span class="file-tech">${p.tech.slice(0,4).join(" / ")}</span><span class="file-cta">Open project brief <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></span>`;file.addEventListener("click",()=>openProject(p));folder.querySelector(".vault-files").append(file);});
-  folder.querySelector("summary").addEventListener("click", event=>{event.preventDefault();openVault(group,projects);});
+  folder.querySelector("summary").addEventListener("click", event=>{event.preventDefault();resetVaultFolders();folder.open=true;folder.classList.add("folder-peek");openVault(group,projects);});
   folder.addEventListener("pointerenter", event => {if(event.pointerType==="mouse" && matchMedia("(hover:hover)").matches) folder.classList.add("folder-peek");});
   folder.addEventListener("pointerleave",()=>folder.classList.remove("folder-peek"));
   folder.querySelector("summary").addEventListener("focus", event=>{if(event.target.matches(":focus-visible") && matchMedia("(hover:hover)").matches) folder.classList.add("folder-peek");});
@@ -45,7 +45,6 @@ function resetVaultFolders(){
  document.querySelectorAll(".vault-folder").forEach(folder=>{folder.open=false;folder.classList.remove("folder-peek");});
 }
 function showPortfolioDialog(){
- resetVaultFolders();
  document.body.classList.add("modal-open");
  dialog.showModal();
 }

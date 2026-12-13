@@ -140,19 +140,34 @@ html[data-color-mode=dark] ::selection{background:#65508a;color:#fff}
  .nav .nav-end{margin-left:auto;margin-right:14px}
  .nav .nav-end .availability{font-size:10px;min-height:44px;padding:8px 10px;gap:7px}
  .mobile-navigation{display:block;color:var(--ink)}
- .mobile-navigation>summary{display:flex;align-items:center;justify-content:center;gap:10px;min-height:44px;padding:8px 12px;list-style:none;cursor:pointer;border:2px solid var(--ink);background:var(--paper);box-shadow:3px 3px var(--shadow);font-size:12px;font-weight:700}
- .mobile-navigation>summary::-webkit-details-marker{display:none}
- .mobile-navigation>summary::marker{content:''}
- .mobile-navigation>summary .ui-icon{width:18px;height:18px}
- .mobile-navigation[open]>summary{background:var(--lime)}
+ .mobile-navigation>.mobile-menu-toggle{display:flex;align-items:center;justify-content:center;gap:10px;min-height:44px;padding:8px 12px;list-style:none;cursor:pointer;border:2px solid var(--ink);background:var(--paper);box-shadow:3px 3px var(--shadow);font-size:12px;font-weight:700}
+ .mobile-navigation>.mobile-menu-toggle::-webkit-details-marker{display:none}
+ .mobile-navigation>.mobile-menu-toggle::marker{content:''}
+ .mobile-navigation>.mobile-menu-toggle .ui-icon{width:18px;height:18px}
+ .mobile-navigation[data-open=true]>.mobile-menu-toggle{background:var(--lime)}
  .nav .mobile-navigation nav{position:absolute;top:calc(100% + 13px);left:-3px;right:-3px;display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:12px;border:3px solid var(--ink);background:var(--paper);box-shadow:5px 5px var(--shadow);z-index:5}
  .nav .mobile-navigation nav a:nth-child(n){display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:48px;padding:10px;font-size:12px;border:1px solid transparent;color:var(--ink)}
  .nav .mobile-navigation nav a:nth-child(n)::after{content:none}
  .nav .mobile-navigation nav a:is(:hover,:focus-visible){background:var(--lilac);border-color:var(--ink)}
  .nav .mobile-navigation nav a:last-child{grid-column:1/-1;background:var(--lime);border:2px solid var(--ink)}
- .mobile-navigation>summary:focus-visible{outline:3px solid var(--ink);outline-offset:5px}
+ .mobile-navigation>.mobile-menu-toggle:focus-visible{outline:3px solid var(--ink);outline-offset:5px}
 }
-@media(max-width:360px){.nav .nav-end{margin-right:10px}.nav .nav-end .availability{font-size:9px;padding-inline:8px}.mobile-navigation>summary{padding-inline:9px;gap:6px}}
+@media(max-width:360px){.nav .nav-end{margin-right:10px}.nav .nav-end .availability{font-size:9px;padding-inline:8px}.mobile-navigation>.mobile-menu-toggle{padding-inline:9px;gap:6px}}
 /* Text labels remain readable on touch devices without CSS-generated arrows. */
 @media(hover:none){.folder-open::after{content:'Tap to browse'}}
-@media(max-width:850px){.nav .mobile-navigation:not([open]) nav{display:none}}
+@media(max-width:850px){.nav .mobile-navigation[data-open=false] nav{display:none}}
+
+/* Consistent touch/keyboard focus instead of browser-default blue rectangles. */
+.vault-folder>summary:focus:not(:focus-visible),.close-dialog:focus:not(:focus-visible){outline:none}
+.vault-folder>summary:focus-visible,.close-dialog:focus-visible{outline:3px solid var(--ink);outline-offset:5px}
+body[data-theme=brutalist] .close-dialog{width:44px;height:44px;min-width:44px;min-height:44px;border:2px solid var(--ink);background:var(--paper);color:var(--ink);border-radius:0;padding:10px;box-shadow:2px 2px var(--shadow);top:10px;right:10px}
+.close-dialog .ui-icon.ui-icon{width:20px;height:20px}
+#dialog-content{padding-top:30px}
+@media(max-width:700px){
+ .site-footer .footer-connect{display:grid;grid-template-columns:1fr;gap:12px}
+ .site-footer .footer-connect h3{justify-self:start;margin:0 0 5px}
+ .site-footer .footer-connect>a{display:grid;grid-template-columns:32px minmax(0,1fr) 20px;align-items:center;gap:12px;width:100%;max-width:none;min-height:56px;margin:0;padding:10px 14px;border:2px solid var(--ink);background:var(--paper);color:var(--ink);font-size:13px}
+ .site-footer .footer-connect .channel-icon{width:30px;height:30px}
+ .site-footer .footer-connect>a>span:last-child{justify-self:end;margin:0}
+ .site-footer .footer-connect>p{margin:6px 0 0}
+}

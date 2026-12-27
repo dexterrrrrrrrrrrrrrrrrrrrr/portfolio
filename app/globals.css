@@ -179,3 +179,19 @@ body[data-theme=brutalist] .close-dialog{width:44px;height:44px;min-width:44px;m
  input,textarea,[contenteditable=true]{cursor:text}
  select{cursor:default}
 }
+
+
+/* Soft toolkit accents, scoped to the brutalist theme.
+   Existing palette variables also adapt to dark mode. */
+[data-theme=brutalist] .skill-card:nth-child(4){
+  background:var(--blue);
+  background:color-mix(in srgb,var(--blue) 65%,var(--surface));
+}
+[data-theme=brutalist] .skill-card:nth-child(5){
+  background:var(--peach);
+  background:color-mix(in srgb,var(--peach) 65%,var(--surface));
+}
+[data-theme=brutalist] .skill-card:nth-child(6){
+  background:var(--gold);
+  background:color-mix(in srgb,var(--gold) 65%,var(--surface));
+}
